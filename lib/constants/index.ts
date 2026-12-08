@@ -17,6 +17,7 @@ export const CONTEST_DETAILS_TABS: { key: ContestDetailsTabKey; label: string }[
   { key: 'winners', label: 'Winners' },
   { key: 'participants', label: 'Participants' },
   { key: 'photos', label: 'Photos' },
+  { key: 'votes', label: 'Votes' },
 ];
 
 export interface ContestRuleDefinition {

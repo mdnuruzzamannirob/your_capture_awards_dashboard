@@ -16,7 +16,8 @@ export type ContestDetailsTabKey =
   | 'rank'
   | 'winners'
   | 'participants'
-  | 'photos';
+  | 'photos'
+  | 'votes';
 
 export type SupportTicketStatus = 'pending' | 'in_progress' | 'resolved' | 'closed';
 export type SupportTicketPriority = 'low' | 'medium' | 'high';

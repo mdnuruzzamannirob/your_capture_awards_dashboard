@@ -7,6 +7,7 @@ import PhotosTab from '@/components/modules/content/PhotosTab';
 import PrizesTab from '@/components/modules/content/PrizesTab';
 import RankTab from '@/components/modules/content/RankTab';
 import RulesTab from '@/components/modules/content/RulesTab';
+import VotesTab from '@/components/modules/content/VotesTab';
 import WinnerTab from '@/components/modules/content/WinnerTab';
 import {
   AlertDialog,
@@ -25,6 +26,7 @@ import { getContestCategories } from '@/lib/contestCategories';
 import { cn } from '@/lib/utils';
 import { useDeleteContestMutation, useGetContestQuery } from '@/store/features/contest/contestApi';
 import type { Contest } from '@/store/features/contest/types';
+import type { ContestDetailsTabKey } from '@/types';
 import { ArrowLeft, Gavel, ImageOff } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -48,9 +50,7 @@ const ContestDetails = () => {
   const params = useParams();
   const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState<
-    'details' | 'prizes' | 'rules' | 'rank' | 'winners' | 'participants' | 'photos'
-  >('details');
+  const [activeTab, setActiveTab] = useState<ContestDetailsTabKey>('details');
   const [indicatorStyle, setIndicatorStyle] = useState({
     width: 0,
     left: 0,
@@ -76,8 +76,11 @@ const ContestDetails = () => {
     contest?.isPhotographyOfYear ? !contest.deletedAt : canManageUpcomingContest,
   );
   // POTY has no prizes or award winners - its standing is shown in the Rank tab.
+  // It takes no direct votes either (its scores come from regular contests).
   const detailsTabs = contest?.isPhotographyOfYear
-    ? CONTEST_DETAILS_TABS.filter((tab) => tab.key !== 'prizes' && tab.key !== 'winners')
+    ? CONTEST_DETAILS_TABS.filter(
+        (tab) => tab.key !== 'prizes' && tab.key !== 'winners' && tab.key !== 'votes',
+      )
     : CONTEST_DETAILS_TABS;
   const activeIndex = detailsTabs.findIndex((t) => t.key === activeTab);
 
@@ -134,6 +137,8 @@ const ContestDetails = () => {
         return <ParticipantsTab contest={currentContest} />;
       case 'photos':
         return <PhotosTab contest={currentContest} />;
+      case 'votes':
+        return <VotesTab contest={currentContest} />;
       default:
         return null;
     }

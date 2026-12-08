@@ -419,6 +419,91 @@ export interface ContestPhotoSubmission {
   photo?: { id: string; url: string; title?: string | null } | null;
 }
 
+// ── Vote audit (admin) ─────────────────────────────────────────────────────
+// Counts are raw vote rows. The leaderboard score can differ (voting power,
+// banked/initial votes, and votes on an image that was traded out).
+
+export interface VoteAuditUser {
+  id: string;
+  username: string | null;
+  fullName: string | null;
+  email: string | null;
+  avatar: string | null;
+}
+
+export interface VoteAuditPhoto {
+  id: string;
+  url: string;
+  title?: string | null;
+}
+
+export interface VoteAuditMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+export interface VoteAuditVoterRow {
+  /** The voter's user id, or 'deleted' for votes from deleted accounts. */
+  voterId: string;
+  /** Null when the voter's account was deleted. */
+  voter: VoteAuditUser | null;
+  votesCast: number;
+  votePower: number;
+  lastVotedAt: string | null;
+}
+
+export interface VoteAuditPhotoRow {
+  contestPhotoId: string;
+  title: string | null;
+  photo: VoteAuditPhoto | null;
+  /** The entry's photo was withdrawn or removed by an admin. */
+  isRemoved: boolean;
+  owner: VoteAuditUser | null;
+  votesReceived: number;
+  votePower: number;
+  lastVotedAt: string | null;
+}
+
+export interface VoteAuditVoterSummary {
+  voters: VoteAuditVoterRow[];
+  totals: { totalVotes: number; uniqueVoters: number };
+  meta: VoteAuditMeta;
+}
+
+export interface VoteAuditPhotoSummary {
+  photos: VoteAuditPhotoRow[];
+  totals: { totalVotes: number; entriesWithVotes: number };
+  meta: VoteAuditMeta;
+}
+
+export interface VoteAuditVote {
+  id: string;
+  type: 'Organic' | 'Promoted';
+  power: number;
+  createdAt: string;
+  /** False when the vote was for an image later traded out, or the entry was removed. */
+  countsForCurrentPhoto: boolean;
+  voter: VoteAuditUser | null;
+  /** The image the vote was cast on. */
+  votedPhoto: VoteAuditPhoto | null;
+  entry: {
+    contestPhotoId: string;
+    title: string | null;
+    currentPhoto: VoteAuditPhoto | null;
+    isRemoved: boolean;
+    owner: VoteAuditUser | null;
+  };
+}
+
+export interface VoteAuditVotesResponse {
+  votes: VoteAuditVote[];
+  meta: VoteAuditMeta;
+}
+
 export interface ApiSuccessResponse<T> {
   success: boolean;
   statusCode?: number;

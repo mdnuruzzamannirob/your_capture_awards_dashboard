@@ -12,6 +12,9 @@ import {
   PotyAdminOverview,
   ContestStats,
   GetContestsResponse,
+  VoteAuditPhotoSummary,
+  VoteAuditVoterSummary,
+  VoteAuditVotesResponse,
 } from './types';
 
 export const contestApi = createApi({
@@ -24,6 +27,7 @@ export const contestApi = createApi({
     'DashboardOverview',
     'ContestParticipants',
     'ContestCreationOptions',
+    'ContestVotes',
   ],
   endpoints: (builder) => ({
     getContestCreationOptions: builder.query<ApiSuccessResponse<ContestCreationOptions>, void>({
@@ -233,6 +237,53 @@ export const contestApi = createApi({
       ],
     }),
 
+    // Admin vote audit: voters (votes cast) or entries (votes received).
+    getContestVoterSummary: builder.query<
+      ApiSuccessResponse<VoteAuditVoterSummary>,
+      { contestId: string; page?: number; limit?: number; search?: string }
+    >({
+      query: ({ contestId, page = 1, limit = 20, search }) => {
+        const params = new URLSearchParams({
+          groupBy: 'voter',
+          page: String(page),
+          limit: String(limit),
+        });
+        if (search?.trim()) params.set('search', search.trim());
+        return `/contests/${contestId}/votes/summary?${params.toString()}`;
+      },
+      providesTags: (result, error, { contestId }) => [{ type: 'ContestVotes', id: contestId }],
+    }),
+
+    getContestPhotoVoteSummary: builder.query<
+      ApiSuccessResponse<VoteAuditPhotoSummary>,
+      { contestId: string; page?: number; limit?: number; search?: string }
+    >({
+      query: ({ contestId, page = 1, limit = 20, search }) => {
+        const params = new URLSearchParams({
+          groupBy: 'photo',
+          page: String(page),
+          limit: String(limit),
+        });
+        if (search?.trim()) params.set('search', search.trim());
+        return `/contests/${contestId}/votes/summary?${params.toString()}`;
+      },
+      providesTags: (result, error, { contestId }) => [{ type: 'ContestVotes', id: contestId }],
+    }),
+
+    // Individual votes, newest first, for one voter and/or one entry.
+    getContestVotes: builder.query<
+      ApiSuccessResponse<VoteAuditVotesResponse>,
+      { contestId: string; voterId?: string; contestPhotoId?: string; page?: number; limit?: number }
+    >({
+      query: ({ contestId, voterId, contestPhotoId, page = 1, limit = 20 }) => {
+        const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+        if (voterId) params.set('voterId', voterId);
+        if (contestPhotoId) params.set('contestPhotoId', contestPhotoId);
+        return `/contests/${contestId}/votes?${params.toString()}`;
+      },
+      providesTags: (result, error, { contestId }) => [{ type: 'ContestVotes', id: contestId }],
+    }),
+
     adminDeleteContestPhoto: builder.mutation<
       ApiSuccessResponse<string>,
       { photoId: string; contestId: string; reason?: string; reportId?: string }
@@ -242,7 +293,10 @@ export const contestApi = createApi({
         method: 'DELETE',
         body: { reason, reportId },
       }),
-      invalidatesTags: (result, error, { contestId }) => [{ type: 'Contest', id: contestId }],
+      invalidatesTags: (result, error, { contestId }) => [
+        { type: 'Contest', id: contestId },
+        { type: 'ContestVotes', id: contestId },
+      ],
     }),
   }),
 });
@@ -269,6 +323,9 @@ export const {
   useLazyGetContestRankPhotographersQuery,
   useGetContestParticipantsQuery,
   useAdminDeleteContestPhotoMutation,
+  useGetContestVoterSummaryQuery,
+  useGetContestPhotoVoteSummaryQuery,
+  useGetContestVotesQuery,
   useGetBannerCandidatesQuery,
   useLazyGetBannerCandidatesQuery,
 } = contestApi;
