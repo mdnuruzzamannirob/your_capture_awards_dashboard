@@ -11,16 +11,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { User } from '@/store/features/user/types';
 import { useGetUsersQuery, useToggleUserBlockMutation } from '@/store/features/user/userApi';
-import { Info } from 'lucide-react';
+import { Download, Info } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { GoDotFill } from 'react-icons/go';
 import { toast } from 'sonner';
+import ExportUsersDialog from './ExportUsersDialog';
 import { getUserColumns } from './user-columns';
 
 const UserTable = () => {
@@ -33,6 +35,7 @@ const UserTable = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [toggleTarget, setToggleTarget] = useState<User | null>(null);
   const [isToggleDialogOpen, setIsToggleDialogOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -127,18 +130,29 @@ const UserTable = () => {
           className="max-w-sm"
         />
 
-        <select
-          value={selectedRole}
-          onChange={(event) => {
-            setSelectedRole(event.target.value as 'all' | 'USER' | 'ADMIN');
-          }}
-          className="border-input bg-surface text-foreground hover:border-border-strong focus:border-primary h-8 rounded-md border px-2.5 text-[13px] transition-[border-color,box-shadow] duration-150 outline-none focus:shadow-[0_0_0_3px_var(--brand-subtle)]"
-        >
-          <option value="all">All Roles</option>
-          <option value="USER">User</option>
-          <option value="ADMIN">Admin</option>
-        </select>
+        <div className="flex items-center gap-2">
+          <select
+            value={selectedRole}
+            onChange={(event) => {
+              setSelectedRole(event.target.value as 'all' | 'USER' | 'ADMIN');
+            }}
+            className="border-input bg-surface text-foreground hover:border-border-strong focus:border-primary h-8 rounded-md border px-2.5 text-[13px] transition-[border-color,box-shadow] duration-150 outline-none focus:shadow-[0_0_0_3px_var(--brand-subtle)]"
+          >
+            <option value="all">All Roles</option>
+            <option value="USER">User</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+          <Button variant="outline" onClick={() => setIsExportOpen(true)}>
+            <Download /> Export
+          </Button>
+        </div>
       </div>
+
+      <ExportUsersDialog
+        open={isExportOpen}
+        onOpenChange={setIsExportOpen}
+        defaultRole={selectedRole}
+      />
 
       <DataTable
         columns={columns}

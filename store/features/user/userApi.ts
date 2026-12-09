@@ -1,7 +1,14 @@
 import { baseQuery } from '@/store/baseQuery';
 import { dashboardApi } from '@/store/features/dashboard/dashboardApi';
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { ApiSuccessResponse, GetUsersResponse, ToggleBlockBody, User } from './types';
+import {
+  ApiSuccessResponse,
+  ExportUsersParams,
+  ExportUsersResponse,
+  GetUsersResponse,
+  ToggleBlockBody,
+  User,
+} from './types';
 
 export const userApi = createApi({
   reducerPath: 'userApi',
@@ -44,6 +51,20 @@ export const userApi = createApi({
           : [{ type: 'Users', id: 'LIST' }],
     }),
 
+    // Registered users for the export dialog. Not cached: every export should
+    // reflect the users as they are at that moment.
+    exportUsers: builder.query<ApiSuccessResponse<ExportUsersResponse>, ExportUsersParams>({
+      query: ({ from, to, fields, role, status }) => {
+        const params = new URLSearchParams({ fields: fields.join(',') });
+        if (from) params.set('from', from);
+        if (to) params.set('to', to);
+        if (role) params.set('role', role);
+        if (status) params.set('status', status);
+        return `/users/export?${params.toString()}`;
+      },
+      keepUnusedDataFor: 0,
+    }),
+
     getUser: builder.query<User, { id: string }>({
       query: ({ id }) => `/users/${id}`,
       providesTags: (result, error, { id }) => [{ type: 'User', id }],
@@ -82,4 +103,5 @@ export const {
   useGetUserQuery,
   useLazyGetUserQuery,
   useToggleUserBlockMutation,
+  useLazyExportUsersQuery,
 } = userApi;

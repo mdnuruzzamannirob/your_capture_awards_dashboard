@@ -1,3 +1,5 @@
+import type { UserExportFieldKey, UserExportRow } from '@/lib/userExport';
+
 export interface User {
   id: string;
   firstName: string | null;
@@ -43,6 +45,27 @@ export interface GetUsersApiResponse {
     hasNextPage: boolean;
     hasPreviousPage: boolean;
   };
+}
+
+export interface ExportUsersParams {
+  /** ISO date-time; users registered on/after this. */
+  from?: string;
+  /** ISO date-time; users registered on/before this. */
+  to?: string;
+  fields: UserExportFieldKey[];
+  role?: 'USER' | 'ADMIN';
+  status?: 'active' | 'blocked' | 'deleted';
+}
+
+export interface ExportUsersResponse {
+  fields: UserExportFieldKey[];
+  users: UserExportRow[];
+  /** Users matching the filters. */
+  total: number;
+  /** Users in this response; fewer than total when the row cap was hit. */
+  exported: number;
+  truncated: boolean;
+  maxRows: number;
 }
 
 export interface ApiSuccessResponse<T> {
