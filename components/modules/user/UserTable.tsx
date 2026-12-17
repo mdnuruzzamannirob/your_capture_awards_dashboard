@@ -259,8 +259,8 @@ const UserTable = () => {
               {isToggleDeleted
                 ? `${formatDisplayName(toggleTarget)} is already deleted and cannot be updated.`
                 : isToggleBlocked
-                  ? `This will unblock ${formatDisplayName(toggleTarget)} and restore their access.`
-                  : `This will block ${formatDisplayName(toggleTarget)} and restrict their access.`}
+                  ? `This will unblock ${formatDisplayName(toggleTarget)}, restore their access and profile, and return their photos to contests that are still running.`
+                  : `This will block ${formatDisplayName(toggleTarget)}: they are signed out, their profile is hidden from other users, and their photos are removed from contests that are still running, including awards. Finished contests keep their results.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

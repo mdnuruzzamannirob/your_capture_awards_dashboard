@@ -468,8 +468,8 @@ const ReportManagement = () => {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {selectedReport?.reportedUser?.isBlocked
-                ? 'This will restore their access to the platform.'
-                : 'This will block the reported user from accessing the platform. This is a separate action from resolving the report.'}
+                ? 'This will restore their access and profile, and return their photos to contests that are still running.'
+                : 'This will sign the reported user out, hide their profile from other users, and remove their photos from contests that are still running, including awards. Finished contests keep their results. This is a separate action from resolving the report.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
